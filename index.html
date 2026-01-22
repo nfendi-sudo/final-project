@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أكاديمية نوفل فندي | الذكاء التعليمي</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Reem+Kufi:wght@700&family=Tajawal:wght@300;500;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --gold: #f59e0b;
+            --cyan: #06b6d4;
+            --red: #ef4444;
+            --green: #10b981;
+            --glass: rgba(30, 41, 59, 0.7);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0; height: 100vh; overflow: hidden;
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(-45deg, #020617, #1e293b, #0f172a, #111827);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #fff; user-select: none;
+        }
+
+        /* تحريك الخلفية */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* === حقوق المطور === */
+        .dev-badge {
+            position: fixed; bottom: 15px; left: 20px; z-index: 1000;
+            background: rgba(0,0,0,0.6); padding: 5px 15px; border-radius: 20px;
+            border: 1px solid var(--gold); color: var(--gold); font-family: 'Reem Kufi';
+            font-size: 0.9rem; pointer-events: none;
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.2);
+        }
+
+        /* === الشاشات === */
+        .screen {
+            position: fixed; inset: 0; z-index: 100; display: none;
+            flex-direction: column; align-items: center; justify-content: center;
+            backdrop-filter: blur(10px); transition: 0.5s;
+        }
+        .screen.active { display: flex; }
+
+        /* شاشة البداية */
+        .welcome-box {
+            background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border);
+            padding: 50px; border-radius: 20px; text-align: center;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5); backdrop-filter: blur(20px);
+        }
+        .main-title { font-family: 'Reem Kufi'; font-size: 3.5rem; color: var(--gold); margin: 0; text-shadow: 0 0 20px var(--gold); }
+        .input-start {
+            width: 80%; padding: 15px; margin-top: 20px; border-radius: 30px; border: 2px solid #334155;
+            background: rgba(0,0,0,0.3); color: #fff; text-align: center; font-size: 1.2rem; outline: none;
+        }
+        .btn-gold {
+            margin-top: 20px; padding: 12px 50px; background: linear-gradient(45deg, var(--gold), #d97706);
+            border: none; border-radius: 30px; font-weight: bold; cursor: pointer; color: #fff;
+            box-shadow: 0 5px 15px rgba(245, 158, 11, 0.4); transition: 0.3s;
+        }
+        .btn-gold:hover { transform: scale(1.05); }
+
+        /* شاشة الأوضاع */
+        .modes-grid { display: flex; gap: 30px; margin-top: 40px; }
+        .mode-card {
+            width: 200px; padding: 30px; background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+            border-radius: 15px; cursor: pointer; text-align: center; transition: 0.3s;
+        }
+        .mode-card:hover { transform: translateY(-10px); background: rgba(255,255,255,0.1); }
+        
+        /* === واجهة اللعبة === */
+        #game-interface { display: none; height: 100vh; grid-template-columns: 350px 1fr; }
+
+        /* الشريط الجانبي */
+        .sidebar {
+            background: rgba(15, 23, 42, 0.8); border-left: 1px solid var(--border);
+            padding: 20px; display: flex; flex-direction: column; gap: 20px; backdrop-filter: blur(15px);
+        }
+
+        /* بطاقة الأستاذ الذكي */
+        .ai-professor {
+            background: rgba(0,0,0,0.3); border: 1px solid var(--cyan); border-radius: 15px;
+            padding: 15px; display: flex; flex-direction: column; align-items: center; text-align: center;
+            position: relative; overflow: hidden;
+        }
+        .ai-avatar-box {
+            width: 80px; height: 80px; border-radius: 50%; background: #000;
+            border: 3px solid var(--cyan); display: flex; justify-content: center; align-items: center;
+            margin-bottom: 10px; box-shadow: 0 0 20px var(--cyan);
+        }
+        .ai-eye {
+            width: 30px; height: 10px; background: var(--cyan); border-radius: 50%;
+            animation: blink 4s infinite; transition: 0.3s;
+        }
+        .ai-message { font-size: 0.85rem; color: #cbd5e1; min-height: 40px; }
+
+        /* حالات الأستاذ */
+        .ai-professor.angry .ai-avatar-box { border-color: var(--red); box-shadow: 0 0 20px var(--red); }
+        .ai-professor.angry .ai-eye { background: var(--red); height: 5px; transform: rotate(20deg); }
+        .ai-professor.happy .ai-avatar-box { border-color: var(--green); box-shadow: 0 0 20px var(--green); }
+        .ai-professor.happy .ai-eye { background: var(--green); height: 20px; border-radius: 50%; }
+
+        /* السوق */
+        .market-section { background: rgba(245, 158, 11, 0.05); border: 1px dashed var(--gold); border-radius: 10px; padding: 10px; }
+        .market-item {
+            display: flex; justify-content: space-between; padding: 8px; margin: 5px 0;
+            background: rgba(0,0,0,0.3); border-radius: 5px; cursor: pointer; transition: 0.2s; font-size: 0.9rem;
+        }
+        .market-item:hover { background: rgba(245, 158, 11, 0.2); }
+
+        /* الأرشيف */
+        .archive-section { flex-grow: 1; overflow-y: auto; background: rgba(0,0,0,0.2); border-radius: 10px; padding: 10px; }
+        .archive-item {
+            background: rgba(255,255,255,0.05); padding: 10px; margin-bottom: 5px; border-radius: 5px;
+            font-size: 0.8rem; cursor: pointer; display: flex; justify-content: space-between;
+        }
+        .archive-item:hover { color: var(--cyan); }
+
+        /* منطقة الأسئلة */
+        .main-stage {
+            padding: 40px; display: flex; flex-direction: column; align-items: center;
+            position: relative;
+        }
+
+        /* البطاقة الزجاجية للسؤال */
+        .glass-card {
+            width: 100%; max-width: 800px;
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px; padding: 40px; text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            flex-grow: 1; display: flex; flex-direction: column; justify-content: center;
+        }
+
+        .verse-display { font-family: 'Amiri'; font-size: 2.2rem; margin: 20px 0; line-height: 1.6; text-shadow: 0 2px 4px #000; }
+        
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; margin-top: 30px; }
+        .opt-btn {
+            background: rgba(255,255,255,0.05); border: 2px solid #475569; padding: 20px;
+            border-radius: 15px; color: #fff; font-size: 1.1rem; cursor: pointer; transition: 0.3s;
+        }
+        .opt-btn:hover { background: rgba(255,255,255,0.1); border-color: var(--cyan); transform: translateY(-3px); }
+        .opt-btn.correct { border-color: var(--green); background: rgba(16, 185, 129, 0.2); }
+        .opt-btn.wrong { border-color: var(--red); background: rgba(239, 68, 68, 0.2); }
+
+        /* === النوافذ === */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 200;
+            display: none; align-items: center; justify-content: center;
+        }
+        
+        /* نافذة الخطأ */
+        .error-panel {
+            width: 600px; background: #111; border: 2px solid var(--red); padding: 30px;
+            border-radius: 15px; box-shadow: 0 0 60px rgba(239, 68, 68, 0.4); position: relative;
+        }
+        
+        /* نافذة المخطوطة */
+        .scroll-panel {
+            width: 700px; max-height: 85vh; padding: 50px; border-radius: 5px; overflow-y: auto;
+            background: #fdf6e3; color: #433422;
+            background-image: url('https://www.transparenttextures.com/patterns/aged-paper.png');
+            box-shadow: 0 0 100px #000;
+        }
+
+        @keyframes blink { 0%, 90%, 100% {transform: scaleY(1);} 95% {transform: scaleY(0.1);} }
+    </style>
+</head>
+<body>
+
+    <div class="dev-badge"><i class="fas fa-code"></i> Developed by: Noufel Fandi</div>
+
+    <div id="screen-start" class="screen active">
+        <div class="welcome-box animate__animated animate__fadeInUp">
+            <h1 class="main-title">نوفل فندي</h1>
+            <p style="color:#cbd5e1; letter-spacing:1px; margin-bottom:30px;">نظام التحليل الأدبي الذكي</p>
+            <input type="text" id="username" class="input-start" placeholder="ادخل اسم الطالب" autocomplete="off">
+            <br>
+            <button class="btn-gold" onclick="App.toModes()">بدء التحليل</button>
+        </div>
+    </div>
+
+    <div id="screen-modes" class="screen">
+        <h2 style="font-family:'Reem Kufi'; font-size:2.5rem; text-shadow:0 0 20px rgba(0,0,0,0.5);">اختر المسار التعليمي</h2>
+        <div class="modes-grid animate__animated animate__zoomIn">
+            <div class="mode-card" onclick="App.start('normal')">
+                <i class="fas fa-graduation-cap" style="font-size:3rem; color:var(--cyan); margin-bottom:15px;"></i>
+                <h3 style="color:var(--cyan); margin:0;">الوضع الأكاديمي</h3>
+                <p style="color:#aaa;">شرح مفصل • وقت كافٍ</p>
+            </div>
+            <div class="mode-card" style="border-color:var(--red);" onclick="App.start('danger')">
+                <i class="fas fa-biohazard" style="font-size:3rem; color:var(--red); margin-bottom:15px;"></i>
+                <h3 style="color:var(--red); margin:0;">منطقة الخطر</h3>
+                <p style="color:#aaa;">سرعة قصوى • تحدي صعب</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="game-interface">
+        
+        <div class="sidebar">
+            <div class="ai-professor" id="ai-box">
+                <div class="ai-avatar-box"><div class="ai-eye"></div></div>
+                <div style="font-weight:bold; color:var(--cyan); margin-bottom:5px;">المحلل الرقمي</div>
+                <div class="ai-message" id="ai-text">أهلاً بك.. أنا مستعد لتحليل إجاباتك.</div>
+            </div>
+
+            <div class="market-section">
+                <div style="display:flex; justify-content:space-between; color:var(--gold); font-weight:bold; margin-bottom:10px;">
+                    <span><i class="fas fa-store"></i> المتجر</span>
+                    <span id="coins">0 💰</span>
+                </div>
+                <div class="market-item" onclick="App.buy('bomb')">
+                    <span><i class="fas fa-bomb" style="color:var(--red)"></i> حذف إجابتين</span>
+                    <span style="color:var(--green)">300</span>
+                </div>
+                <div class="market-item" onclick="App.buy('skip')">
+                    <span><i class="fas fa-forward" style="color:var(--cyan)"></i> تخطي</span>
+                    <span style="color:var(--green)">500</span>
+                </div>
+            </div>
+
+            <div class="archive-section">
+                <div style="color:#fff; margin-bottom:10px; font-weight:bold;"><i class="fas fa-history"></i> أرشيف المخطوطات</div>
+                <div id="archive-list">
+                    </div>
+            </div>
+        </div>
+
+        <div class="main-stage">
+            <div style="width:100%; display:flex; justify-content:space-between; margin-bottom:20px; font-size:1.2rem;">
+                <div style="background:rgba(0,0,0,0.4); padding:5px 20px; border-radius:20px;">
+                    النقاط: <span id="score" style="color:var(--gold)">0</span>
+                </div>
+                <div id="lives" style="color:var(--red)">❤️❤️❤️</div>
+            </div>
+
+            <div class="glass-card animate__animated animate__fadeIn" id="q-card">
+                <div style="color:var(--cyan); font-weight:bold; letter-spacing:1px;" id="q-cat">التصنيف</div>
+                <div class="verse-display" id="q-verse">...</div>
+                <h3 id="q-text" style="margin-bottom:30px; font-weight:400;">...</h3>
+                <div class="options-grid" id="opts-area"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-error">
+        <div class="error-panel animate__animated animate__shakeX">
+            <div style="color:var(--red); font-size:1.5rem; font-weight:bold; margin-bottom:20px; display:flex; align-items:center; gap:10px;">
+                <i class="fas fa-triangle-exclamation"></i> تحليل الخلل المنطقي
+            </div>
+            <div style="color:#94a3b8; margin-bottom:10px;">لماذا إجابتك غير دقيقة؟</div>
+            <div id="err-content" style="border-left:3px solid var(--red); padding-left:15px; color:#e2e8f0; line-height:1.6; margin-bottom:30px;">
+                ...
+            </div>
+            <button onclick="App.closeError()" style="width:100%; padding:15px; background:var(--red); border:none; color:#fff; font-weight:bold; cursor:pointer;">
+                فهمت الخطأ، أرني المخطوطة الصحيحة
+            </button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-scroll">
+        <div class="scroll-panel animate__animated animate__fadeInUp">
+            <div style="text-align:center; color:#b45309; font-size:0.9rem;">مكتبة نوفل فندي الرقمية</div>
+            <h2 id="ms-title" style="font-family:'Amiri'; text-align:center; color:#78350f; border-bottom:2px solid #d6d3d1; padding-bottom:10px;">...</h2>
+            <div id="ms-body" style="font-family:'Amiri'; font-size:1.4rem; line-height:1.8; text-align:justify;">...</div>
+            <div style="margin-top:20px; background:rgba(0,0,0,0.05); padding:15px; border-right:4px solid var(--cyan);">
+                <strong>مثال توضيحي:</strong> <span id="ms-ex"></span>
+            </div>
+            <button class="btn-continue" onclick="App.closeScroll()" style="width:100%; margin-top:20px; padding:15px; background:#1e293b; color:#fff; border:none; cursor:pointer;">
+                متابعة
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // === قاعدة البيانات ===
+        const DB = [
+            {
+                cat: "إعراب",
+                verse: "وَفِي السَّمَاءِ (رِزْقُكُمْ) وَمَا تُوعَدُونَ",
+                q: "ما إعراب كلمة (رزقكم)؟",
+                opts: ["فاعل", "مبتدأ مؤخر", "خبر", "مضاف إليه"],
+                ans: 1,
+                err: "الجملة بدأت بشبه جملة (في السماء) جار ومجرور، وشبه الجملة في بداية الكلام خبر مقدم، وما بعدها مبتدأ مؤخر.",
+                ms: { t: "المبتدأ المؤخر وجوباً وجوازاً", b: "يتقدم الخبر على المبتدأ إذا كان الخبر شبه جملة والمبتدأ نكرة (وجوباً) أو معرفة (جوازاً). هنا (رزقكم) مبتدأ مؤخر.", ex: "في الدار رجلٌ (رجل: مبتدأ مؤخر)." }
+            },
+            {
+                cat: "بلاغة",
+                verse: "أَنَا الَّذِي نَظَرَ الْأَعْمَى إِلَى أَدَبِي",
+                q: "نوع المحسن البديعي في الشطر:",
+                opts: ["طباق سلب", "كناية عن صفة", "استعارة مكنية", "مجاز مرسل"],
+                ans: 1,
+                err: "هذا البيت ليس فيه تضاد (طباق) ولا تشبيه (استعارة). بل هو تعبير يدل على شهرة الشاعر.",
+                ms: { t: "الكناية عن صفة", b: "هي ذكر الكلام وإرادة لازم معناه. هنا ذكر أن الأعمى رأى أدبه، والملزوم هو (شهرة الشاعر ووضوح شعره) حتى للأعمى.", ex: "فلان نظيف اليد (كناية عن صفة الأمانة)." }
+            },
+            {
+                cat: "أدب",
+                verse: "مدرسة الديوان (العقاد والمازني)",
+                q: "ما المأخذ الذي عابوه على الكلاسيكيين؟",
+                opts: ["الاهتمام بالذات", "طغيان الجانب البياني", "الوحدة العضوية", "التجديد في الوزن"],
+                ans: 1,
+                err: "مدرسة الديوان انتقدت الكلاسيكيين (أحمد شوقي ورفاقه) في اهتمامهم الزائد بالصور البيانية (الصياغة) على حساب المعنى والفكر.",
+                ms: { t: "نقد الديوان للإحياء والبعث", b: "عاب الديوانيون على الإحيائيين: طغيان الجانب البياني، الاهتمام بالمناسبات والمجاماملات، وعدم وضوح الصدق الشعوري.", ex: "كتاب (الديوان في الأدب والنقد) للعقاد والمازني." }
+            }
+        ];
+
+        let QUESTIONS = [...DB, ...DB]; // تكرار للتجربة
+
+        const App = {
+            data: QUESTIONS.sort(() => Math.random() - 0.5),
+            idx: 0,
+            score: 0,
+            lives: 3,
+            mode: 'normal',
+            archive: [],
+
+            toModes: function() {
+                const u = document.getElementById('username').value;
+                if(!u) return alert("سجل اسمك أولاً!");
+                this.updateAI('welcome', u);
+                document.getElementById('screen-start').classList.remove('active');
+                document.getElementById('screen-modes').classList.add('active');
+            },
+
+            start: function(m) {
+                this.mode = m;
+                document.getElementById('screen-modes').classList.remove('active');
+                document.getElementById('game-interface').style.display = 'grid';
+                if(m === 'danger') {
+                    document.body.style.background = "linear-gradient(45deg, #450a0a, #000)";
+                    this.updateAI('danger');
+                } else {
+                    this.updateAI('normal');
+                }
+                this.render();
+            },
+
+            // === الأستاذ الذكي ===
+            updateAI: function(state, extra) {
+                const box = document.getElementById('ai-box');
+                const txt = document.getElementById('ai-text');
+                
+                box.classList.remove('angry', 'happy');
+
+                if(state === 'welcome') txt.innerText = `مرحباً بك يا ${extra}.. أنا هنا لأراقب تقدمك.`;
+                else if(state === 'danger') txt.innerText = "انتبه! أنت في وضع الخطر.. الخطأ ممنوع!";
+                else if(state === 'normal') txt.innerText = "ركز جيداً وحلل السؤال قبل الإجابة.";
+                else if(state === 'correct') {
+                    box.classList.add('happy');
+                    txt.innerText = "أحسنت! تحليل منطقي سليم.";
+                }
+                else if(state === 'wrong') {
+                    box.classList.add('angry');
+                    txt.innerText = "إجابة خاطئة! انظر للتحليل لنعرف السبب.";
+                }
+            },
+
+            render: function() {
+                if(this.lives <= 0 || this.idx >= this.data.length) return alert("انتهت الجولة! النقاط: " + this.score);
+                
+                const q = this.data[this.idx];
+                document.getElementById('q-cat').innerText = q.cat;
+                document.getElementById('q-verse').innerText = q.verse;
+                document.getElementById('q-text').innerText = q.q;
+
+                const area = document.getElementById('opts-area');
+                area.innerHTML = "";
+                q.opts.forEach((opt, i) => {
+                    const btn = document.createElement('div');
+                    btn.className = 'opt-btn animate__animated animate__fadeInUp';
+                    btn.style.animationDelay = (i*0.1) + 's';
+                    btn.innerText = opt;
+                    btn.onclick = () => this.check(i, btn, q);
+                    area.appendChild(btn);
+                });
+            },
+
+            check: function(i, btn, q) {
+                document.querySelectorAll('.opt-btn').forEach(b => b.style.pointerEvents = 'none');
+
+                if(i === q.ans) {
+                    btn.classList.add('correct');
+                    this.score += (this.mode === 'danger' ? 200 : 100);
+                    this.updateAI('correct');
+                    this.addArchive(q);
+                    this.updateHUD();
+                    setTimeout(() => {
+                        this.idx++;
+                        this.render();
+                        if(this.mode === 'danger') this.updateAI('danger');
+                        else this.updateAI('normal');
+                    }, 1500);
+                } else {
+                    btn.classList.add('wrong');
+                    document.querySelectorAll('.opt-btn')[q.ans].classList.add('correct');
+                    this.lives--;
+                    this.updateAI('wrong');
+                    this.addArchive(q);
+                    this.updateHUD();
+                    setTimeout(() => {
+                        document.getElementById('err-content').innerText = q.err;
+                        document.getElementById('modal-error').style.display = 'flex';
+                    }, 1000);
+                }
+            },
+
+            // السوق
+            buy: function(type) {
+                let cost = (type === 'bomb') ? 300 : 500;
+                if(this.score < cost) return alert("لا تملك رصيداً!");
+                
+                this.score -= cost;
+                this.updateHUD();
+                
+                if(type === 'bomb') {
+                    const btns = document.querySelectorAll('.opt-btn');
+                    let r = 0;
+                    btns.forEach((b, i) => {
+                        if(i !== this.data[this.idx].ans && r < 2) {
+                            b.style.opacity = 0.2;
+                            r++;
+                        }
+                    });
+                } else if(type === 'skip') {
+                    this.idx++;
+                    this.render();
+                }
+            },
+
+            // إدارة النوافذ
+            closeError: function() {
+                document.getElementById('modal-error').style.display = 'none';
+                this.showScroll(this.data[this.idx].ms, true);
+            },
+            
+            showScroll: function(ms, isGame) {
+                document.getElementById('modal-scroll').style.display = 'flex';
+                document.getElementById('ms-title').innerText = ms.t;
+                document.getElementById('ms-body').innerText = ms.b;
+                document.getElementById('ms-ex').innerText = ms.ex;
+                
+                const btn = document.querySelector('.btn-continue');
+                if(isGame) {
+                    btn.innerText = "متابعة التحدي";
+                    btn.onclick = () => {
+                        document.getElementById('modal-scroll').style.display = 'none';
+                        App.idx++;
+                        App.render();
+                        App.updateAI(App.mode === 'danger' ? 'danger' : 'normal');
+                    };
+                } else {
+                    btn.innerText = "إغلاق";
+                    btn.onclick = () => document.getElementById('modal-scroll').style.display = 'none';
+                }
+            },
+
+            addArchive: function(q) {
+                if(this.archive.find(x => x.verse === q.verse)) return;
+                this.archive.push(q);
+                
+                const item = document.createElement('div');
+                item.className = 'archive-item animate__animated animate__fadeInRight';
+                item.innerHTML = `<span>${q.ms.t}</span> <i class="fas fa-book-open"></i>`;
+                item.onclick = () => this.showScroll(q.ms, false);
+                document.getElementById('archive-list').prepend(item);
+            },
+
+            updateHUD: function() {
+                document.getElementById('score').innerText = this.score;
+                document.getElementById('coins').innerText = this.score + " 💰";
+                let h = "";
+                for(let k=0; k<3; k++) h += k < this.lives ? "❤️" : "🖤";
+                document.getElementById('lives').innerHTML = h;
+            }
+        };
+    </script>
+</body>
+</html>
